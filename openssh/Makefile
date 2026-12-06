@@ -106,6 +106,23 @@ CTF_PROGRAMS = \
 PATCHSTRIP =	1
 PATCHES =	Patches/*
 
+ifeq ($(TARGET_MACH),aarch64)
+#
+# The SFTP provider object is written by the illumos tools dtrace(8), which
+# the caller names in DTRACE, with the target's drti.o and linker.
+#
+PATCHES +=	Patches-aarch64/*
+OVERRIDES +=	DTRACE="$(DTRACE) -x target=aarch64 -64 \
+		    -xsysroot=$(DESTDIR) -xldpath=$(CROSS_LD)"
+#
+# configure does not look at the build machine's files when cross compiling;
+# these are the target's.
+#
+AUTOCONF_OPTS += --enable-etc-default-login
+AUTOCONF_ENV += ac_cv_file__etc_default_login=yes
+CFLAGS +=	-DHAVE_DEV_PTMX=1
+endif
+
 include ../Makefile.targ
 
 $(VER.32)/configure: $(VER.32)/configure.ac
