@@ -51,7 +51,8 @@ LEX =		/usr/bin/flex
 YACC =		/usr/bin/yacc
 GPATCH =	/usr/bin/gpatch
 PATH_PERL =	/usr/perl5/bin/perl
-PATH =		/usr/bin:/usr/gnu/bin:/usr/sbin:/sbin
+PERLLIBDIR =	/usr/perl5/5.44/lib
+PATH =		$(BASE)/../tools/aarch64-host:/usr/bin:/usr/gnu/bin:/usr/sbin:/sbin
 
 #
 # Old config.sub and config.guess scripts do not know aarch64 illumos, so
@@ -60,7 +61,7 @@ PATH =		/usr/bin:/usr/gnu/bin:/usr/sbin:/sbin
 CONFIG_AUX_DIR =	$(lastword $(sort $(wildcard /usr/share/automake-*)))
 REFRESH_CONFIG_AUX.32 = \
 	for f in $$(find .unpack32/$(VER) -name config.sub -o -name config.guess); do \
-	    cp $(CONFIG_AUX_DIR)/$$(basename $$f) $$f || exit 1; done
+	    cp -f $(CONFIG_AUX_DIR)/$$(basename $$f) $$f || exit 1; done
 REFRESH_CONFIG_AUX.64 = $(subst .unpack32,.unpack64,$(REFRESH_CONFIG_AUX.32))
 APPLY_PATCHES.32 += ; $(REFRESH_CONFIG_AUX.32)
 APPLY_PATCHES.64 += ; $(REFRESH_CONFIG_AUX.64)
@@ -70,9 +71,10 @@ CROSS_CONFIGURE_OPTS = \
 	--build=$(BUILD_TRIPLE) \
 	--with-sysroot=$(DESTDIR)
 
-AUTOCONF_OPTS += $(CROSS_CONFIGURE_OPTS)
 
 CROSS_TOOLS_ENV = \
+	CC_FOR_BUILD="$(HOST_CC)" \
+	BUILD_CC="$(HOST_CC)" \
 	AR="$(CROSS_AR)" \
 	RANLIB="$(CROSS_RANLIB)" \
 	NM="$(CROSS_NM)" \
@@ -85,5 +87,10 @@ CROSS_TOOLS_ENV = \
 #
 CROSS_TOOLS_ENV += ac_cv_prog_cc_c23=no
 
-AUTOCONF_ENV += $(CROSS_TOOLS_ENV)
-AUTOCONF_ENV.64 += $(CROSS_TOOLS_ENV)
+# Run-time checks configure cannot do when cross compiling; these are the
+# answers on illumos.
+CROSS_TOOLS_ENV += \
+	ac_cv_func_malloc_0_nonnull=yes \
+	ac_cv_func_memcmp_working=yes \
+	ac_cv_func_realloc_0_nonnull=yes
+

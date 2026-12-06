@@ -30,3 +30,16 @@ X86_ONLY_FLAGS =	-m32 -m64 -march=% -mtune=% -msave-args
 CFLAGS :=	$(filter-out $(X86_ONLY_FLAGS),$(CFLAGS))
 CFLAGS.64 :=	$(filter-out $(X86_ONLY_FLAGS),$(CFLAGS.64))
 CXXFLAGS :=	$(filter-out $(X86_ONLY_FLAGS),$(CXXFLAGS))
+
+# After the component Makefile, so that assignments there do not drop these.
+AUTOCONF_OPTS +=	$(CROSS_CONFIGURE_OPTS)
+AUTOCONF_ENV +=		$(CROSS_TOOLS_ENV)
+AUTOCONF_ENV.64 +=	$(CROSS_TOOLS_ENV)
+
+# The proto's libraries are aarch64; the build machine's programs cannot load
+# them.
+AUTOCONF_ENV :=	$(filter-out LD_LIBRARY_PATH=%,$(AUTOCONF_ENV))
+
+# pkgsrc tools that components name; the build machine has them elsewhere.
+AUTOCONF_ENV :=	$(subst /opt/local/bin/perl,$(PATH_PERL),$(AUTOCONF_ENV))
+AUTOCONF_ENV :=	$(subst /opt/local/bin/pod2man,/usr/perl5/bin/pod2man,$(AUTOCONF_ENV))
