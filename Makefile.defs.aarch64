@@ -30,6 +30,8 @@ CROSS_AR =	$(CROSS_PREFIX)ar
 CROSS_RANLIB =	$(CROSS_PREFIX)ranlib
 CROSS_NM =	$(CROSS_PREFIX)nm
 CROSS_STRIP =	$(CROSS_PREFIX)strip
+# The illumos ld that the cross gcc links with.
+CROSS_LD :=	$(shell $(CROSS_PREFIX)gcc -print-prog-name=ld)
 
 GCCBIN =	$(CROSS_GCC)
 GXXBIN =	$(CROSS_GXX)
@@ -51,9 +53,17 @@ GPATCH =	/usr/bin/gpatch
 PATH_PERL =	/usr/perl5/bin/perl
 PATH =		/usr/bin:/usr/gnu/bin:/usr/sbin:/sbin
 
-# illumos ld options; the cross toolchain links with GNU ld.
-GENLDFLAGS =
-ZASLR =
+#
+# Old config.sub and config.guess scripts do not know aarch64 illumos, so
+# they are replaced with the build machine's automake copies after unpacking.
+#
+CONFIG_AUX_DIR =	$(lastword $(sort $(wildcard /usr/share/automake-*)))
+REFRESH_CONFIG_AUX.32 = \
+	for f in $$(find .unpack32/$(VER) -name config.sub -o -name config.guess); do \
+	    cp $(CONFIG_AUX_DIR)/$$(basename $$f) $$f || exit 1; done
+REFRESH_CONFIG_AUX.64 = $(subst .unpack32,.unpack64,$(REFRESH_CONFIG_AUX.32))
+APPLY_PATCHES.32 += ; $(REFRESH_CONFIG_AUX.32)
+APPLY_PATCHES.64 += ; $(REFRESH_CONFIG_AUX.64)
 
 CROSS_CONFIGURE_OPTS = \
 	--host=$(AARCH64_TRIPLE) \
@@ -61,3 +71,19 @@ CROSS_CONFIGURE_OPTS = \
 	--with-sysroot=$(DESTDIR)
 
 AUTOCONF_OPTS += $(CROSS_CONFIGURE_OPTS)
+
+CROSS_TOOLS_ENV = \
+	AR="$(CROSS_AR)" \
+	RANLIB="$(CROSS_RANLIB)" \
+	NM="$(CROSS_NM)" \
+	STRIP="$(CROSS_STRIP)"
+
+#
+# autoconf 2.73 on the build machine selects -std=gnu23, under which K&R
+# declarations such as tcpd.h's take no arguments; keep the compiler's
+# default standard.
+#
+CROSS_TOOLS_ENV += ac_cv_prog_cc_c23=no
+
+AUTOCONF_ENV += $(CROSS_TOOLS_ENV)
+AUTOCONF_ENV.64 += $(CROSS_TOOLS_ENV)

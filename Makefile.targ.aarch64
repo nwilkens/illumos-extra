@@ -23,18 +23,10 @@ BUILD64 :=
 endif
 
 #
-# x86 code generation and illumos ld options set by components.
+# x86 code generation options set by components.
 #
-X86_ONLY_FLAGS =	-m32 -m64 -march=% -mtune=% -msave-args \
-			-Wl,-zaslr -Wl,-zassert-deflib -Wl,-zfatal-warnings
-ILLUMOS_LD_PAIRS =	-B direct -z nolazyload -z lazyload -z ignore
+X86_ONLY_FLAGS =	-m32 -m64 -march=% -mtune=% -msave-args
 
 CFLAGS :=	$(filter-out $(X86_ONLY_FLAGS),$(CFLAGS))
 CFLAGS.64 :=	$(filter-out $(X86_ONLY_FLAGS),$(CFLAGS.64))
 CXXFLAGS :=	$(filter-out $(X86_ONLY_FLAGS),$(CXXFLAGS))
-LDFLAGS :=	$(filter-out $(X86_ONLY_FLAGS),$(LDFLAGS))
-LDFLAGS.64 :=	$(filter-out $(X86_ONLY_FLAGS),$(LDFLAGS.64))
-
-strip_pairs = $(if $(2),$(call strip_pairs,$(subst $(word 1,$(2)) $(word 2,$(2)),,$(1)),$(wordlist 3,$(words $(2)),$(2))),$(1))
-LDFLAGS :=	$(call strip_pairs,$(LDFLAGS),$(ILLUMOS_LD_PAIRS))
-LDFLAGS.64 :=	$(call strip_pairs,$(LDFLAGS.64),$(ILLUMOS_LD_PAIRS))
