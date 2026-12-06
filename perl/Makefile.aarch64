@@ -87,12 +87,17 @@ PERL_PATH =	/usr/gnu/bin:$(PATH):$(AARCH64_CROSS)/bin
 
 include ../Makefile.targ
 
-$(VER.32)/config.sh: $(VER.32)/$(UNPACK_SENTINEL)
+.DELETE_ON_ERROR:
+
+$(VER.32)/config.sh: $(VER.32)/$(UNPACK_SENTINEL) aarch64-signals.pl
 	(cd $(VER.32) && env - PATH=$(PERL_PATH) \
 	    ./configure $(PERL_CONFIGURE_OPTS))
+	echo '#include <signal.h>' | $(GCC.32) $(CPPFLAGS) -E -dM - \
+	    > $(VER.32)/signal.dM
+	$(PATH_PERL) aarch64-signals.pl < $(VER.32)/signal.dM \
+	    > $(VER.32)/signal.sh
 	sed -i -e '/^sig_[a-z_]*=/d' $(VER.32)/config.sh
-	echo '#include <signal.h>' | $(GCC.32) -E -dM - | \
-	    $(PATH_PERL) aarch64-signals.pl >> $(VER.32)/config.sh
+	cat $(VER.32)/signal.sh >> $(VER.32)/config.sh
 	(cd $(VER.32) && \
 	    sed -i -e 's/^ccdlflags=.*/ccdlflags='"''"'/' config.sh xconfig.sh && \
 	    sed -i -e '/^perl$$x: LDFLAGS += -Wl,-E/d' Makefile && \
