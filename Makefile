@@ -109,8 +109,11 @@ endif
 #
 ifeq ($(TARGET_MACH),aarch64)
 SUBDIRS = \
+	libz \
 	openssh \
 	openssl3
+
+openssh: libz
 endif
 
 PATH =		$(STRAPPROTO)/usr/bin:/usr/bin:/usr/sbin:/sbin:/opt/local/bin
@@ -216,8 +219,8 @@ CROSS_LIBDIR =	$(AARCH64_CROSS)/$(AARCH64_TRIPLE)/lib
 $(PRIMARY_COMPILER):
 	@echo "========== installing gcc runtime =========="
 	mkdir -p $(DESTDIR)/usr/lib
-	cp $(CROSS_LIBDIR)/libgcc_s.so.1 $(DESTDIR)/usr/lib/libgcc_s.so.1
-	cp $(CROSS_LIBDIR)/libstdc++.so.$(LIBSTDCXXVER_14) \
+	cp -f $(CROSS_LIBDIR)/libgcc_s.so.1 $(DESTDIR)/usr/lib/libgcc_s.so.1
+	cp -f $(CROSS_LIBDIR)/libstdc++.so.$(LIBSTDCXXVER_14) \
 	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)
 	chmod 0555 $(DESTDIR)/usr/lib/libgcc_s.so.1 \
 	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)

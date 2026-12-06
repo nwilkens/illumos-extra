@@ -22,6 +22,7 @@
 # Use is subject to license terms.
 # Copyright (c) 2012, Joyent, Inc.  All rights reserved.
 # Copyright 2025 MNX Cloud, Inc.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 VER =	zlib-1.3.1
@@ -83,11 +84,21 @@ OVERRIDES.64 = \
 BUILD32 =	yes
 BUILD64 =	yes
 
+# zlib's configure is not autoconf; the compiler and tools say the target.
+ifeq ($(TARGET_MACH),aarch64)
+CROSS_CONFIGURE_OPTS =
+endif
+
 include ../Makefile.targ
 
 all: all_autoconf
 
+ifeq ($(TARGET_MACH),aarch64)
+install: all
+	BASE=$(BASE) DESTDIR=$(DESTDIR) VERS=$(VER.32) ksh93 ./install-zlib
+else
 install: all
 	BASE=$(BASE) DESTDIR=$(DESTDIR) VERS=$(VER.32) ksh93 ./install-zlib
 	BASE=$(BASE) DESTDIR=$(DESTDIR) VERS=$(VER.64) MACH64=amd64 \
 	    ksh93 ./install-zlib-64
+endif
