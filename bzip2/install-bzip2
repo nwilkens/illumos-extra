@@ -35,7 +35,7 @@ MANDIR=${PREFIX}/share/man/man1
 
 mkdir -p $BINDIR
 mkdir -p $LIBDIR
-[[ -n "$NO_LIB64" ]] || mkdir -p $LIBDIR/amd64
+[[ "$2" == nolib64 ]] || mkdir -p $LIBDIR/amd64
 mkdir -p $INCDIR
 mkdir -p $MANDIR
 
@@ -62,7 +62,7 @@ _install H ${BINDIR}/bzip2 ${BINDIR}/bzcat
 _install D libbz2.so.1 ${LIBDIR}/libbz2.so.1 755
 _install L libbz2.so.1 ${LIBDIR}/libbz2.so
 
-if [[ -z "$NO_LIB64" ]]; then
+if [[ "$2" != nolib64 ]]; then
 	cd ${VERS}/amd64
 	_install D libbz2.so.1 ${LIBDIR}/amd64/libbz2.so.1 755
 	_install L libbz2.so.1 ${LIBDIR}/amd64/libbz2.so

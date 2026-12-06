@@ -37,6 +37,7 @@ ifeq ($(TARGET_MACH),aarch64)
 # What configure would find by running programs on illumos.
 AUTOCONF_ENV += \
 	bash_cv_job_control_missing=present \
+	bash_cv_func_sigsetjmp=present \
 	bash_cv_wexitstatus_offset=8 \
 	bash_cv_ulimit_maxfds=yes \
 	bash_cv_printf_a_format=yes \

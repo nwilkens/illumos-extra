@@ -51,7 +51,7 @@ all_64: $(VER)/amd64/Makefile
 
 install: all
 ifeq ($(TARGET_MACH),aarch64)
-	NO_LIB64=yes /usr/bin/ksh93 ./install-bzip2 $(PWD)/$(VER)
+	/usr/bin/ksh93 ./install-bzip2 $(PWD)/$(VER) nolib64
 else
 	/usr/bin/ksh93 ./install-bzip2 $(PWD)/$(VER)
 endif

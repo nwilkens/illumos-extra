@@ -109,8 +109,11 @@ endif
 # amd64 only, and nss-nspr's build does not cross compile yet.
 #
 ifeq ($(TARGET_MACH),aarch64)
-SUBDIRS :=	$(filter-out mdb_v8 node.js nss-nspr openssl1x tun,$(SUBDIRS))
+SUBDIRS :=	$(filter-out mdb_v8 node.js nss-nspr openssl1x tun \
+		    $(EXTRA_COMPILERS),$(SUBDIRS))
 
+ipmitool: openssl3
+libxml: libz
 openssh: libz
 
 #

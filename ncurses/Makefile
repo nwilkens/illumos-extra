@@ -62,7 +62,7 @@ ifeq ($(TARGET_MACH),aarch64)
 #
 HOST_TIC_DIR =	$(VER)-host
 
-$(HOST_TIC_DIR)/progs/tic: $(TARBALL)
+$(HOST_TIC_DIR)/progs/tic: $(TARBALL) $(wildcard $(PATCHES))
 	-rm -rf $(HOST_TIC_DIR) .unpackhost
 	mkdir -p .unpackhost
 	gtar x -C .unpackhost -z --no-same-owner -f $(TARBALL)

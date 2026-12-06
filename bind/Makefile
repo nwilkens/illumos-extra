@@ -37,6 +37,8 @@ AUTOCONF_OPTS += --with-gssapi=$(DESTDIR)/usr --with-randomdev=/dev/random
 # A test library is linked with "ld" from PATH.
 AUTOCONF_ENV += LD="$(CROSS_LD)"
 PATH :=		$(dir $(CROSS_LD)):$(PATH)
+# configure adds a run path for the proto's /usr/lib.
+OVERRIDES +=	DNS_GSSAPI_LIBS="-lgss -lkrb5"
 endif
 
 CFLAGS +=	-g $(CPPFLAGS)
