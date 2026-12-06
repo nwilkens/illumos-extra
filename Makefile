@@ -135,9 +135,12 @@ $(PRIMARY_COMPILER):
 	cp -f $(CROSS_LIBDIR)/libgcc_s.so.1 $(DESTDIR)/usr/lib/libgcc_s.so.1
 	cp -f $(CROSS_LIBDIR)/libstdc++.so.$(LIBSTDCXXVER_14) \
 	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)
+	cp -f $(CROSS_LIBDIR)/libssp.so.0.0.0 $(DESTDIR)/usr/lib/libssp.so.0.0.0
 	chmod 0555 $(DESTDIR)/usr/lib/libgcc_s.so.1 \
-	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)
+	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14) \
+	    $(DESTDIR)/usr/lib/libssp.so.0.0.0
 	ln -sf libstdc++.so.$(LIBSTDCXXVER_14) $(DESTDIR)/usr/lib/libstdc++.so.6
+	ln -sf libssp.so.0.0.0 $(DESTDIR)/usr/lib/libssp.so.0
 endif
 
 ifeq ($(TARGET_MACH),aarch64)
