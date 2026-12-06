@@ -37,8 +37,6 @@ AUTOCONF_OPTS += --with-gssapi=$(DESTDIR)/usr --with-randomdev=/dev/random
 # A test library is linked with "ld" from PATH.
 AUTOCONF_ENV += LD="$(CROSS_LD)"
 PATH :=		$(dir $(CROSS_LD)):$(PATH)
-# configure adds a run path for the proto's /usr/lib.
-OVERRIDES +=	DNS_GSSAPI_LIBS="-lgss -lkrb5"
 endif
 
 CFLAGS +=	-g $(CPPFLAGS)
@@ -58,3 +56,10 @@ all: all_autoconf
 
 install: all
 	DESTDIR=$(DESTDIR) VERS=$(VER.32) /bin/bash ./install-joyent
+# configure turns the proto's -L for gssapi into a run path; x86 has /usr/lib
+# there.
+ifeq ($(TARGET_MACH),aarch64)
+	for f in dig host nslookup; do \
+	    /usr/bin/elfedit -e 'dyn:runpath /usr/lib' $(DESTDIR)/usr/sbin/$$f; \
+	    done
+endif
