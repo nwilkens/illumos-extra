@@ -23,6 +23,7 @@
 # Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2011, Joyent Inc. All rights reserved.
+# Copyright 2026 Edgecast Cloud LLC.
 
 VERS=$1
 
@@ -34,7 +35,7 @@ MANDIR=${PREFIX}/share/man/man1
 
 mkdir -p $BINDIR
 mkdir -p $LIBDIR
-mkdir -p $LIBDIR/amd64
+[[ -n "$NO_LIB64" ]] || mkdir -p $LIBDIR/amd64
 mkdir -p $INCDIR
 mkdir -p $MANDIR
 
@@ -61,10 +62,11 @@ _install H ${BINDIR}/bzip2 ${BINDIR}/bzcat
 _install D libbz2.so.1 ${LIBDIR}/libbz2.so.1 755
 _install L libbz2.so.1 ${LIBDIR}/libbz2.so
 
-cd ${VERS}/amd64
-
-_install D libbz2.so.1 ${LIBDIR}/amd64/libbz2.so.1 755
-_install L libbz2.so.1 ${LIBDIR}/amd64/libbz2.so
+if [[ -z "$NO_LIB64" ]]; then
+	cd ${VERS}/amd64
+	_install D libbz2.so.1 ${LIBDIR}/amd64/libbz2.so.1 755
+	_install L libbz2.so.1 ${LIBDIR}/amd64/libbz2.so
+fi
 
 cd ${VERS}
 

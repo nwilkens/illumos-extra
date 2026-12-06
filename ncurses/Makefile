@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2018, Joyent, Inc.  All rights reserved.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 VER =	ncurses-5.7
@@ -53,6 +54,33 @@ USRDIR =	$(DESTDIR)/usr
 include ../Makefile.targ
 
 all: hack-curses all_autoconf
+
+ifeq ($(TARGET_MACH),aarch64)
+#
+# The terminfo database is compiled at install time, by a tic from the same
+# source built for the build machine.
+#
+HOST_TIC_DIR =	$(VER)-host
+
+$(HOST_TIC_DIR)/progs/tic: $(TARBALL)
+	-rm -rf $(HOST_TIC_DIR) .unpackhost
+	mkdir -p .unpackhost
+	gtar x -C .unpackhost -z --no-same-owner -f $(TARBALL)
+	for p in $(PATCHES); do \
+	    $(GPATCH) -d .unpackhost/$(VER) -p$(PATCHSTRIP) < "$$p" || exit 1; \
+	    done
+	mv -f .unpackhost/$(VER) $(HOST_TIC_DIR)
+	-rmdir .unpackhost
+	(cd $(HOST_TIC_DIR) && env - PATH=$(PATH) CC="$(NATIVE_CC)" \
+	    CONFIG_SHELL=/bin/bash ./configure --without-shared \
+	    --without-cxx-binding --without-ada --without-debug && \
+	    env - PATH=$(PATH) $(MAKE) -C include && \
+	    env - PATH=$(PATH) $(MAKE) -C ncurses && \
+	    env - PATH=$(PATH) $(MAKE) -C progs LIBS_TIC="-L../lib -lncurses" tic)
+
+install: $(HOST_TIC_DIR)/progs/tic
+CLEANFILES +=	$(HOST_TIC_DIR) .unpackhost
+endif
 
 #
 # This horrid mess is needed because the ncurses build process isn't smart
@@ -90,10 +118,17 @@ unhack-curses:
 
 install: all unhack-curses
 	mkdir -p $(DESTDIR)
+ifneq ($(TARGET_MACH),aarch64)
 	(cd $(VER.64); env - PATH=/usr/bin:$(PATH) \
 	    gmake DESTDIR=$(DESTDIR) install)
+endif
+ifeq ($(TARGET_MACH),aarch64)
+	(cd $(VER.32); env - PATH=$(BASE)/$(HOST_TIC_DIR)/progs:$(PATH) \
+	    gmake DESTDIR=$(DESTDIR) install)
+else
 	(cd $(VER.32); env - PATH=/usr/bin:$(PATH) \
 	    gmake DESTDIR=$(DESTDIR) install)
+endif
 	mv $(USRDIR)/gnu/bin/infocmp $(USRDIR)/bin/ginfocmp
 	mv $(USRDIR)/gnu/bin/tic $(USRDIR)/bin/gtic
 	mv $(USRDIR)/gnu/bin/toe $(USRDIR)/bin/gtoe

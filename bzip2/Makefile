@@ -20,6 +20,7 @@
 #
 # Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2012, Joyent Inc.  All rights reserved.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 BVER =	bzip2-1.0.6
@@ -34,7 +35,11 @@ CLEANFILES +=	bzgrep.tmp $(VER)strap
 
 include ../Makefile.targ
 
+ifeq ($(TARGET_MACH),aarch64)
+all: all_32
+else
 all: all_32 all_64
+endif
 
 all_32: $(VER)/i386/Makefile
 	(cd $(VER)/i386; \
@@ -45,7 +50,11 @@ all_64: $(VER)/amd64/Makefile
 	    env - PATH=$(PATH) $(MAKE) $(PARALLEL) $(OVERRIDES.64))
 
 install: all
+ifeq ($(TARGET_MACH),aarch64)
+	NO_LIB64=yes /usr/bin/ksh93 ./install-bzip2 $(PWD)/$(VER)
+else
 	/usr/bin/ksh93 ./install-bzip2 $(PWD)/$(VER)
+endif
 
 $(VER)/Makefile.dist: $(BVER).tar.gz
 	-rm -rf $(VER)

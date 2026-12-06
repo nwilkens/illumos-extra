@@ -22,6 +22,7 @@
 # Use is subject to license terms.
 # Copyright (c) 2013, Joyent, Inc.  All rights reserved.
 # Copyright 2025 MNX Cloud, Inc.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 VER =	libxml2-v2.13.8
@@ -73,7 +74,9 @@ all: all_autoconf
 
 install: all
 	DESTDIR=$(DESTDIR) PATH=$(PATH) ksh93 ./install-libxml2 $(VER.32)
+ifneq ($(TARGET_MACH),aarch64)
 	DESTDIR=$(DESTDIR) PATH=$(PATH) ksh93 ./install-libxml2-64 $(VER.64)
+endif
 
 test: test32 test64
 

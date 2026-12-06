@@ -43,7 +43,12 @@ include ../Makefile.targ
 
 all: all_autoconf
 
+ifeq ($(TARGET_MACH),aarch64)
+install: all
+	DESTDIR=$(DESTDIR) VERS=$(VER.32) /bin/bash ./install-sfw
+else
 install: all
 	DESTDIR=$(DESTDIR) VERS=$(VER.32) /bin/bash ./install-sfw
 	DESTDIR=$(DESTDIR) VERS=$(VER.64) MACH64=amd64 \
 	    /bin/bash ./install-sfw-64
+endif
