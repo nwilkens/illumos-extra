@@ -20,6 +20,7 @@
 #
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 Joyent, Inc.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 VER =	ntp-4.2.8p15
@@ -49,6 +50,10 @@ AUTOCONF_OPTS += \
 	--without-sntp \
 	--enable-local-libevent \
 	--disable-getifaddrs
+
+ifeq ($(TARGET_MACH),aarch64)
+AUTOCONF_OPTS += --with-yielding-select=yes
+endif
 
 CFLAGS += \
 	-O2 -gdwarf-2 \

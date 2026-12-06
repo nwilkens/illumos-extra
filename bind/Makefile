@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2015 Joyent, Inc.  All rights reserved.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 VER =	bind-9.10.1-P1
@@ -29,6 +30,14 @@ AUTOCONF_OPTS += \
 	--with-libxml2=no \
 	--with-libjson=no \
 	--without-openssl
+
+# configure looks for the Kerberos headers in the build machine's /usr.
+ifeq ($(TARGET_MACH),aarch64)
+AUTOCONF_OPTS += --with-gssapi=$(DESTDIR)/usr --with-randomdev=/dev/random
+# A test library is linked with "ld" from PATH.
+AUTOCONF_ENV += LD="$(CROSS_LD)"
+PATH :=		$(dir $(CROSS_LD)):$(PATH)
+endif
 
 CFLAGS +=	-g $(CPPFLAGS)
 PARALLEL =

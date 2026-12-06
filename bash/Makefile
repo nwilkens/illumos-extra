@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2012, Joyent Inc.  All rights reserved.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 VER =	bash-4.3.30
@@ -31,6 +32,18 @@ PATCHES =	Patches/*
 # As pkgsrc suggests, parallel builds are unsafe.  Boo!
 #
 PARALLEL =
+
+ifeq ($(TARGET_MACH),aarch64)
+# What configure would find by running programs on illumos.
+AUTOCONF_ENV += \
+	bash_cv_job_control_missing=present \
+	bash_cv_wexitstatus_offset=8 \
+	bash_cv_ulimit_maxfds=yes \
+	bash_cv_printf_a_format=yes \
+	bash_cv_unusable_rtsigs=no \
+	bash_cv_under_sys_siglist=yes \
+	bash_cv_sys_named_pipes=present
+endif
 
 include ../Makefile.targ
 include ../Makefile.targ.autoconf

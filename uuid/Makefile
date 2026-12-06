@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2012, Joyent, Inc.  All rights reserved.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 VER =	uuid-1.6.2
@@ -28,6 +29,10 @@ include ../Makefile.defs
 AUTOCONF_OUT =	config.h
 AUTOCONF_OPTS += \
 	--disable-shared
+
+ifeq ($(TARGET_MACH),aarch64)
+AUTOCONF_ENV +=	ac_cv_va_copy=C99
+endif
 
 all: all_autoconf
 

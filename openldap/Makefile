@@ -20,6 +20,7 @@
 #
 # Copyright 2021 Joyent, Inc.
 # Copyright 2023 MNX Cloud, Inc.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 VER =	openldap-2.5.14
@@ -36,6 +37,10 @@ AUTOCONF_OPTS += \
 	--sysconfdir=/etc \
 	--localstatedir=/var/dp/openldap \
 	--with-tls=openssl
+
+ifeq ($(TARGET_MACH),aarch64)
+AUTOCONF_OPTS += --with-yielding_select=yes
+endif
 
 LDFLAGS += \
 	-Wl,-R/usr/openldap/lib
