@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright 2026 Edgecast Cloud LLC.
+#
+
+#
+# Entries for aarch64 only.  smartos-live maps "manifest" onto the aarch64
+# proto area and adds these: modules that perl 5.44's copies of the shipped
+# modules load.
+#
+# perl
+d usr/perl5/5.44/lib/Getopt/Long 0755 root bin
+f usr/perl5/5.44/lib/Getopt/Long/Parser.pm 0444 root bin
+d usr/perl5/5.44/lib/Text 0755 root bin
+f usr/perl5/5.44/lib/Text/ParseWords.pm 0444 root bin
+d usr/perl5/5.44/lib/aarch64-solaris-64/Scalar 0755 root bin
+f usr/perl5/5.44/lib/aarch64-solaris-64/Scalar/Util.pm 0444 root bin
+f usr/perl5/5.44/lib/aarch64-solaris-64/mro.pm 0444 root bin
+f usr/perl5/5.44/lib/aarch64-solaris-64/re.pm 0444 root bin
+d usr/perl5/5.44/lib/aarch64-solaris-64/auto/mro 0755 root bin
+f usr/perl5/5.44/lib/aarch64-solaris-64/auto/mro/mro.so 0555 root bin
+d usr/perl5/5.44/lib/aarch64-solaris-64/auto/re 0755 root bin
+f usr/perl5/5.44/lib/aarch64-solaris-64/auto/re/re.so 0555 root bin

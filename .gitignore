@@ -84,3 +84,6 @@
 /*/ctfobjects-32
 /*/ctfobjects-64
 .*.swp
+/ncurses/ncurses-5.7-host
+/ncurses/.unpackhost
+/perl/perl-5.44.0-32*

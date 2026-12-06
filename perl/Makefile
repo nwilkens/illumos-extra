@@ -11,12 +11,17 @@
 
 #
 # Copyright (c) 2019, Joyent, Inc.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 
 VER =	perl-5.12.3
 
 include ../Makefile.defs
+
+ifeq ($(TARGET_MACH),aarch64)
+include Makefile.aarch64
+else
 
 UNPACK_SENTINEL =	Configure
 
@@ -155,3 +160,5 @@ $(VER.32)/cflags: $(VER.32)/config.over $(VER.32)/Configure
 $(VER.32)/perldtrace.h: $(VER.32)/cflags
 	(cd $(VER.32) && \
 	    /usr/sbin/dtrace -h -s perldtrace.d -o perldtrace.h)
+
+endif
