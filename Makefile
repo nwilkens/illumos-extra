@@ -104,19 +104,45 @@ STRAPFIX_SUBDIRS =
 endif
 
 #
-# aarch64 is cross-built (Makefile.defs.aarch64); these components build
-# that way so far.
+# aarch64 is cross-built (Makefile.defs.aarch64).  node.js and mdb_v8 have no
+# aarch64 V8, openssl1x is there only for node.js, tun's driver build is for
+# amd64 only, and nss-nspr's build does not cross compile yet.
 #
 ifeq ($(TARGET_MACH),aarch64)
-SUBDIRS = \
-	libz \
-	openssh \
-	openssl3
+SUBDIRS :=	$(filter-out mdb_v8 node.js nss-nspr openssl1x tun,$(SUBDIRS))
 
 openssh: libz
+
+#
+# The strap area is the illumos build's sysroot.  That build runs the build
+# machine's cpp and compiles its perl modules against the cross perl.
+#
+ifeq ($(STRAP),strap)
+SUBDIRS :=	$(filter-out cpp perl,$(SUBDIRS))
 endif
 
+#
+# The runtime libraries of the cross compiler, which built everything here.
+#
+PRIMARY_COMPILER_VER =	14
+CROSS_LIBDIR =	$(AARCH64_CROSS)/$(AARCH64_TRIPLE)/lib
+$(PRIMARY_COMPILER):
+	@echo "========== installing gcc runtime =========="
+	mkdir -p $(DESTDIR)/usr/lib
+	cp -f $(CROSS_LIBDIR)/libgcc_s.so.1 $(DESTDIR)/usr/lib/libgcc_s.so.1
+	cp -f $(CROSS_LIBDIR)/libstdc++.so.$(LIBSTDCXXVER_14) \
+	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)
+	chmod 0555 $(DESTDIR)/usr/lib/libgcc_s.so.1 \
+	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)
+	ln -sf libstdc++.so.$(LIBSTDCXXVER_14) $(DESTDIR)/usr/lib/libstdc++.so.6
+endif
+
+ifeq ($(TARGET_MACH),aarch64)
+# proto.strap holds aarch64 programs.
+PATH =		/usr/bin:/usr/sbin:/sbin
+else
 PATH =		$(STRAPPROTO)/usr/bin:/usr/bin:/usr/sbin:/sbin:/opt/local/bin
+endif
 
 NAME =	illumos-extra
 
@@ -175,6 +201,19 @@ $(DESTDIR)/usr/gnu/bin/gas: FRC
 #
 ifeq ($(STRAP),strap)
 
+ifeq ($(TARGET_MACH),aarch64)
+$(SUBDIRS): $(PRIMARY_COMPILER)
+	@echo "========== strap building $@ =========="
+	(cd $@ && \
+	    PKG_CONFIG_LIBDIR="" \
+	    STRAP=$(STRAP) \
+	    CTFMERGE=$(CTFMERGE) \
+	    CTFCONVERT=$(CTFCONVERT) \
+	    $(MAKE) DESTDIR=$(DESTDIR) install)
+
+install_strap: $(PRIMARY_COMPILER) $(SUBDIRS)
+else
+
 $(DESTDIR)/usr/gcc/$(PRIMARY_COMPILER_VER)/bin/gcc: $(DESTDIR)/usr/gnu/bin/gas
 	@echo "========== building $@ =========="
 	(cd $(PRIMARY_COMPILER) && \
@@ -202,6 +241,7 @@ $(STRAPFIX_SUBDIRS): $(SUBDIRS)
 fixup_strap: $(STRAPFIX_SUBDIRS)
 
 install_strap: binutils $(PRIMARY_COMPILER) $(SUBDIRS) fixup_strap
+endif
 
 else
 
@@ -209,23 +249,7 @@ else
 # For the non-strap build, we just need the runtime libraries to be in place in
 # the proto dir.
 #
-ifeq ($(TARGET_MACH),aarch64)
-#
-# The runtime libraries of the cross compiler, which built everything here.
-#
-PRIMARY_COMPILER_VER =	14
-CROSS_LIBDIR =	$(AARCH64_CROSS)/$(AARCH64_TRIPLE)/lib
-
-$(PRIMARY_COMPILER):
-	@echo "========== installing gcc runtime =========="
-	mkdir -p $(DESTDIR)/usr/lib
-	cp -f $(CROSS_LIBDIR)/libgcc_s.so.1 $(DESTDIR)/usr/lib/libgcc_s.so.1
-	cp -f $(CROSS_LIBDIR)/libstdc++.so.$(LIBSTDCXXVER_14) \
-	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)
-	chmod 0555 $(DESTDIR)/usr/lib/libgcc_s.so.1 \
-	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)
-	ln -sf libstdc++.so.$(LIBSTDCXXVER_14) $(DESTDIR)/usr/lib/libstdc++.so.6
-else
+ifneq ($(TARGET_MACH),aarch64)
 $(PRIMARY_COMPILER):
 	@echo "========== building $@ =========="
 	(cd $(PRIMARY_COMPILER) && \
