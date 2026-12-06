@@ -99,20 +99,19 @@ AUTOCONF_OPTS.64 += \
 ifeq ($(TARGET_MACH),aarch64)
 #
 # Built without assembly, as OmniOS builds it for aarch64: the sunw_ symbol
-# prefixing in Patches/ covers only the x86 perlasm.
+# prefixing in Patches/ covers only the x86 perlasm.  The C AES then needs
+# its constant-time variant.
 #
 PATCHES +=	Patches-aarch64/*
 CROSS_CONFIGURE_OPTS =
 AUTOCONF_ENV = \
 	CC="$(GCC.32)" \
-	AR="$(CROSS_AR)" \
-	RANLIB="$(CROSS_RANLIB)" \
-	NM="$(CROSS_NM)"
+	$(CROSS_TOOLS_ENV)
 AUTOCONF_OPTS.32 = \
 	$(AUTOCONF_OPTS) \
 	smartos-aarch64-gcc \
 	no-asm \
-	enable-ec_nistp_64_gcc_128
+	-DOPENSSL_AES_CONST_TIME
 CHECK_LIBS = \
 	$(VER.32)/libcrypto-smartos.so.$(LIBVER) \
 	$(VER.32)/libssl-smartos.so.$(LIBVER)
@@ -175,7 +174,14 @@ install_64: all check
 	    ksh93 ./install-sfw-64
 
 ifeq ($(TARGET_MACH),aarch64)
+# On x86 the 64-bit install-sfw-64 installs the command.
 install: install_32
+	mkdir -p $(DESTDIR)/usr/bin $(DESTDIR)/usr/sfw/bin
+	rm -f $(DESTDIR)/usr/bin/openssl $(DESTDIR)/usr/sfw/bin/openssl
+	cp $(VER.32)/apps/openssl $(DESTDIR)/usr/bin/openssl
+	/usr/bin/strip $(DESTDIR)/usr/bin/openssl
+	chmod 0555 $(DESTDIR)/usr/bin/openssl
+	ln -s ../../bin/openssl $(DESTDIR)/usr/sfw/bin/openssl
 else
 install: install_32 install_64
 endif
