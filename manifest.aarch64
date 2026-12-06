@@ -27,6 +27,8 @@ d usr/perl5/5.44/lib/aarch64-solaris-64/Scalar 0755 root bin
 f usr/perl5/5.44/lib/aarch64-solaris-64/Scalar/Util.pm 0444 root bin
 f usr/perl5/5.44/lib/aarch64-solaris-64/mro.pm 0444 root bin
 f usr/perl5/5.44/lib/aarch64-solaris-64/re.pm 0444 root bin
+d usr/perl5/5.44/lib/aarch64-solaris-64/CORE 0755 root bin
+f usr/perl5/5.44/lib/aarch64-solaris-64/CORE/libperl.so 0555 root bin
 d usr/perl5/5.44/lib/aarch64-solaris-64/auto/mro 0755 root bin
 f usr/perl5/5.44/lib/aarch64-solaris-64/auto/mro/mro.so 0555 root bin
 d usr/perl5/5.44/lib/aarch64-solaris-64/auto/re 0755 root bin
