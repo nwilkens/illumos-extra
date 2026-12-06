@@ -60,6 +60,7 @@ install: all
 # there.
 ifeq ($(TARGET_MACH),aarch64)
 	for f in dig host nslookup; do \
-	    /usr/bin/elfedit -e 'dyn:runpath /usr/lib' $(DESTDIR)/usr/sbin/$$f; \
+	    /usr/bin/elfedit -e 'dyn:runpath /usr/lib' \
+	    $(DESTDIR)/usr/sbin/$$f || exit 1; \
 	    done
 endif
