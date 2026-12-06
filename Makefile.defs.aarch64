@@ -1,0 +1,63 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright 2026 Edgecast Cloud LLC.
+#
+
+#
+# Cross build for aarch64 (TARGET_MACH=aarch64 in build.env), included at the
+# end of Makefile.defs.  The arm64 cross gcc from build.env compiles against
+# the proto area as its sysroot; illumos-extra's own gcc is not built.
+# aarch64 is LP64 only and lib/64 is ".", so the primary ("32") build slot
+# builds aarch64 and Makefile.targ.aarch64 drops the 64-bit build.
+#
+
+CROSS_PREFIX =	$(AARCH64_CROSS)/bin/$(AARCH64_TRIPLE)-
+CROSS_GCC =	$(CROSS_PREFIX)gcc --sysroot=$(DESTDIR) \
+		    -fno-aggressive-loop-optimizations
+CROSS_GXX =	$(CROSS_PREFIX)g++ --sysroot=$(DESTDIR) \
+		    -fno-aggressive-loop-optimizations
+CROSS_AR =	$(CROSS_PREFIX)ar
+CROSS_RANLIB =	$(CROSS_PREFIX)ranlib
+CROSS_NM =	$(CROSS_PREFIX)nm
+CROSS_STRIP =	$(CROSS_PREFIX)strip
+
+GCCBIN =	$(CROSS_GCC)
+GXXBIN =	$(CROSS_GXX)
+GCC.32 =	$(CROSS_GCC)
+GXX.32 =	$(CROSS_GXX)
+GCC.64 =	$(CROSS_GCC)
+GXX.64 =	$(CROSS_GXX)
+
+# Programs that a build runs on the build machine.
+HOST_CC =	$(NATIVE_CC)
+BUILD_TRIPLE :=	$(shell $(NATIVE_CC) -dumpmachine)
+
+#
+# The build machine is OmniOS, not a pkgsrc zone.
+#
+LEX =		/usr/bin/flex
+YACC =		/usr/bin/yacc
+GPATCH =	/usr/bin/gpatch
+PATH_PERL =	/usr/perl5/bin/perl
+PATH =		/usr/bin:/usr/gnu/bin:/usr/sbin:/sbin
+
+# illumos ld options; the cross toolchain links with GNU ld.
+GENLDFLAGS =
+ZASLR =
+
+CROSS_CONFIGURE_OPTS = \
+	--host=$(AARCH64_TRIPLE) \
+	--build=$(BUILD_TRIPLE) \
+	--with-sysroot=$(DESTDIR)
+
+AUTOCONF_OPTS += $(CROSS_CONFIGURE_OPTS)

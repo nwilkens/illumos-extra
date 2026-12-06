@@ -19,7 +19,12 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2012, Joyent, Inc.
+# Copyright 2026 Edgecast Cloud LLC.
 #
+
+ifeq ($(TARGET_MACH),aarch64)
+include $(BASE)/../Makefile.targ.aarch64
+endif
 
 all_autoconf: $(BUILD32:yes=all_autoconf_32) $(BUILD64:yes=all_autoconf_64)
 

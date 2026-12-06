@@ -1,0 +1,40 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright 2026 Edgecast Cloud LLC.
+#
+
+#
+# Included at the top of Makefile.targ for aarch64, after the component's own
+# settings.  One build per component: the primary slot, or the 64-bit one for
+# a component that has only that.
+#
+ifeq ($(BUILD32),yes)
+BUILD64 :=
+endif
+
+#
+# x86 code generation and illumos ld options set by components.
+#
+X86_ONLY_FLAGS =	-m32 -m64 -march=% -mtune=% -msave-args \
+			-Wl,-zaslr -Wl,-zassert-deflib -Wl,-zfatal-warnings
+ILLUMOS_LD_PAIRS =	-B direct -z nolazyload -z lazyload -z ignore
+
+CFLAGS :=	$(filter-out $(X86_ONLY_FLAGS),$(CFLAGS))
+CFLAGS.64 :=	$(filter-out $(X86_ONLY_FLAGS),$(CFLAGS.64))
+CXXFLAGS :=	$(filter-out $(X86_ONLY_FLAGS),$(CXXFLAGS))
+LDFLAGS :=	$(filter-out $(X86_ONLY_FLAGS),$(LDFLAGS))
+LDFLAGS.64 :=	$(filter-out $(X86_ONLY_FLAGS),$(LDFLAGS.64))
+
+strip_pairs = $(if $(2),$(call strip_pairs,$(subst $(word 1,$(2)) $(word 2,$(2)),,$(1)),$(wordlist 3,$(words $(2)),$(2))),$(1))
+LDFLAGS :=	$(call strip_pairs,$(LDFLAGS),$(ILLUMOS_LD_PAIRS))
+LDFLAGS.64 :=	$(call strip_pairs,$(LDFLAGS.64),$(ILLUMOS_LD_PAIRS))

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2022, Joyent, Inc.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 #
@@ -100,6 +101,16 @@ SUBDIRS = \
 
 STRAPFIX_SUBDIRS =
 
+endif
+
+#
+# aarch64 is cross-built (Makefile.defs.aarch64); these components build
+# that way so far.
+#
+ifeq ($(TARGET_MACH),aarch64)
+SUBDIRS = \
+	openssh \
+	openssl3
 endif
 
 PATH =		$(STRAPPROTO)/usr/bin:/usr/bin:/usr/sbin:/sbin:/opt/local/bin
@@ -195,12 +206,30 @@ else
 # For the non-strap build, we just need the runtime libraries to be in place in
 # the proto dir.
 #
+ifeq ($(TARGET_MACH),aarch64)
+#
+# The runtime libraries of the cross compiler, which built everything here.
+#
+PRIMARY_COMPILER_VER =	14
+CROSS_LIBDIR =	$(AARCH64_CROSS)/$(AARCH64_TRIPLE)/lib
+
+$(PRIMARY_COMPILER):
+	@echo "========== installing gcc runtime =========="
+	mkdir -p $(DESTDIR)/usr/lib
+	cp $(CROSS_LIBDIR)/libgcc_s.so.1 $(DESTDIR)/usr/lib/libgcc_s.so.1
+	cp $(CROSS_LIBDIR)/libstdc++.so.$(LIBSTDCXXVER_14) \
+	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)
+	chmod 0555 $(DESTDIR)/usr/lib/libgcc_s.so.1 \
+	    $(DESTDIR)/usr/lib/libstdc++.so.$(LIBSTDCXXVER_14)
+	ln -sf libstdc++.so.$(LIBSTDCXXVER_14) $(DESTDIR)/usr/lib/libstdc++.so.6
+else
 $(PRIMARY_COMPILER):
 	@echo "========== building $@ =========="
 	(cd $(PRIMARY_COMPILER) && \
 	    PKG_CONFIG_LIBDIR="" \
 	    STRAP=$(STRAP) \
 	    $(MAKE) DESTDIR=$(DESTDIR) fixup)
+endif
 
 $(SUBDIRS): $(PRIMARY_COMPILER)
 	@echo "========== building $@ =========="

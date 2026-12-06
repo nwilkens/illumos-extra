@@ -12,7 +12,7 @@
 #
 # Copyright 2020 Joyent, Inc.
 # Copyright 2024 MNX Cloud, Inc.
-# Copyright 2025 Edgecast Cloud LLC.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 BASE =		$(PWD)
@@ -191,3 +191,7 @@ MAKE_CTF.32 =		$(MAKE_CTF) $(OBJ.32) $(CTF.32) $(VER)
 MAKE_CTF.64 =		$(MAKE_CTF) $(OBJ.64) $(CTF.64) $(VER)
 
 .DEFAULT_GOAL =		all
+
+ifeq ($(TARGET_MACH),aarch64)
+include $(BASE)/../Makefile.defs.aarch64
+endif

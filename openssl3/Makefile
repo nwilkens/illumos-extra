@@ -96,6 +96,28 @@ AUTOCONF_OPTS.32 += \
 AUTOCONF_OPTS.64 += \
 	smartos64-x86_64-gcc
 
+ifeq ($(TARGET_MACH),aarch64)
+#
+# Built without assembly, as OmniOS builds it for aarch64: the sunw_ symbol
+# prefixing in Patches/ covers only the x86 perlasm.
+#
+PATCHES +=	Patches-aarch64/*
+CROSS_CONFIGURE_OPTS =
+AUTOCONF_ENV = \
+	CC="$(GCC.32)" \
+	AR="$(CROSS_AR)" \
+	RANLIB="$(CROSS_RANLIB)" \
+	NM="$(CROSS_NM)"
+AUTOCONF_OPTS.32 = \
+	$(AUTOCONF_OPTS) \
+	smartos-aarch64-gcc \
+	no-asm \
+	enable-ec_nistp_64_gcc_128
+CHECK_LIBS = \
+	$(VER.32)/libcrypto-smartos.so.$(LIBVER) \
+	$(VER.32)/libssl-smartos.so.$(LIBVER)
+endif
+
 #$(PKCS11_DST.32)/%: engine_pkcs11/%
 #	cp $< $@
 
@@ -152,6 +174,10 @@ install_64: all check
 	DESTDIR=$(DESTDIR) VERDIR=$(VER.64) LIBVER=$(LIBVER) \
 	    ksh93 ./install-sfw-64
 
+ifeq ($(TARGET_MACH),aarch64)
+install: install_32
+else
 install: install_32 install_64
+endif
 
 include ../Makefile.targ
