@@ -73,8 +73,10 @@ include ../Makefile.targ
 all: all_autoconf
 
 install: all
+ifeq ($(TARGET_MACH),aarch64)
+	DESTDIR=$(DESTDIR) PATH=$(PATH) ksh93 ./install-libxml2 $(VER.32) bin
+else
 	DESTDIR=$(DESTDIR) PATH=$(PATH) ksh93 ./install-libxml2 $(VER.32)
-ifneq ($(TARGET_MACH),aarch64)
 	DESTDIR=$(DESTDIR) PATH=$(PATH) ksh93 ./install-libxml2-64 $(VER.64)
 endif
 

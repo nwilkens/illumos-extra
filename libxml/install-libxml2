@@ -26,6 +26,7 @@
 #
 # Copyright (c) 2011 Joyent Inc., All rights reserved.
 # Copyright 2025 MNX Cloud, Inc.
+# Copyright 2026 Edgecast Cloud LLC.
 #
 
 set -o errexit
@@ -61,6 +62,13 @@ _install N libxml.m4 ${ACLOCALDIR}/libxml.m4 444
 
 _install N doc/xmllint.1 ${MANDIR}/xmllint.1 555
 _install N doc/xmlcatalog.1 ${MANDIR}/xmlcatalog.1 555
+
+# A machine with one ABI installs the programs from this build.
+if [[ ${2} == bin ]]; then
+	mkdir -p ${PREFIX}/bin
+	_install E .libs/xmlcatalog ${PREFIX}/bin/xmlcatalog 555
+	_install E .libs/xmllint ${PREFIX}/bin/xmllint 555
+fi
 
 cd include/libxml
 
