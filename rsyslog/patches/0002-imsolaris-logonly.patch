@@ -1,0 +1,54 @@
+--- a/plugins/imsolaris/imsolaris.c	2012-03-15 12:10:55.000000000 +0200
++++ b/plugins/imsolaris/imsolaris.c	2026-12-10 12:20:30.167663705 +0200
+@@ -100,6 +100,13 @@
+ 
+ /* config settings */
+ static prop_t *pInputName = NULL;	/* our inputName currently is always "imuxsock", and this will hold it */
++/*
++ * Kernel messages flagged SL_LOGONLY were already written to the console
++ * (the boot backlog) or must not go there at all (cmn_err "!" messages).
++ * They are submitted with this input name, so the configuration can keep
++ * them away from /dev/sysmsg, as syslogd(8) does.
++ */
++static prop_t *pInputNameLogOnly = NULL;
+ static char *LogName = NULL;	/* the log socket name TODO: make configurable! */
+ 
+ 
+@@ -185,6 +192,7 @@
+ 	data.maxlen = iMaxLine;
+ 	ctl.maxlen = sizeof (struct log_ctl);
+ 	ctl.buf = (caddr_t)&hdr;
++	hdr.flags = 0;
+ 	flags = 0;
+ 	ret = getmsg(fd, &ctl, &data, &flags);
+ 	if(ret < 0) {
+@@ -201,7 +209,8 @@
+ 		DBGPRINTF("imsolaris: message from log stream %d: %s\n", fd, pRcv);
+ 		pRcv[data.len] = '\0'; /* make sure it is a valid C-String */
+ 		CHKiRet(msgConstruct(&pMsg));
+-		MsgSetInputName(pMsg, pInputName);
++		MsgSetInputName(pMsg,
++		    (hdr.flags & SL_LOGONLY) ? pInputNameLogOnly : pInputName);
+ 		MsgSetRawMsg(pMsg, (char*)pRcv, strlen((char*)pRcv));
+ 		MsgSetHOSTNAME(pMsg, glbl.GetLocalHostName(), ustrlen(glbl.GetLocalHostName()));
+ 		pMsg->iFacility = LOG_FAC(hdr.pri);
+@@ -333,6 +342,10 @@
+ 	CHKiRet(prop.Construct(&pInputName));
+ 	CHKiRet(prop.SetString(pInputName, UCHAR_CONSTANT("imsolaris"), sizeof("imsolaris") - 1));
+ 	CHKiRet(prop.ConstructFinalize(pInputName));
++	CHKiRet(prop.Construct(&pInputNameLogOnly));
++	CHKiRet(prop.SetString(pInputNameLogOnly, UCHAR_CONSTANT("imsolaris-logonly"),
++	    sizeof("imsolaris-logonly") - 1));
++	CHKiRet(prop.ConstructFinalize(pInputNameLogOnly));
+ 
+ 	iRet = sun_openklog((LogName == NULL) ? PATH_LOG : LogName);
+ 	if(iRet != RS_RET_OK) {
+@@ -347,6 +360,8 @@
+ 	/* do cleanup here */
+ 	if(pInputName != NULL)
+ 		prop.Destruct(&pInputName);
++	if(pInputNameLogOnly != NULL)
++		prop.Destruct(&pInputNameLogOnly);
+ 	free(LogName);	
+ ENDafterRun
+ 
