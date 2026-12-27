@@ -1,7 +1,10 @@
-diff -ru ipmitool-1.8.18-32/src/plugins/ipmi_intf.c ipmitool-1.8.18.N/src/plugins/ipmi_intf.c
---- ipmitool-1.8.18-32/src/plugins/ipmi_intf.c	2016-07-31 06:52:40.000000000 +0000
-+++ ipmitool-1.8.18.N/src/plugins/ipmi_intf.c	2019-06-27 15:50:11.662546324 +0000
-@@ -439,10 +440,12 @@
+SmartOS local: illumos does not embed the scope id in link-local addresses.
+
+diff --git a/src/plugins/ipmi_intf.c b/src/plugins/ipmi_intf.c
+index e424a64..df0e696 100644
+--- a/src/plugins/ipmi_intf.c
++++ b/src/plugins/ipmi_intf.c
+@@ -465,10 +465,12 @@ ipmi_intf_socket_connect(struct ipmi_intf * intf)
  							 * byte. See also this page:
  							 * http://www.freebsd.org/doc/en/books/developers-handbook/ipv6.html
  							 */
