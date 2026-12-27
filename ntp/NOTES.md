@@ -24,17 +24,19 @@ The historic Solaris location for `ntp.conf` was in `/etc/inet`.  The source
 requires some patches to allow us to use this path, instead of the default
 `/etc/ntp.conf`.
 
-### `monitor.patch`
+### `OS-8260.patch`
 
-The `libntp` library unfortunately shares a symbol name with `libc` and
-generates a warning that would normally be fatal:
+`ntpq` prints a leading `+` on non-negative offsets since 4.2.8p15.  cmon releases
+before 2021 parse `ntpq -p` output and expect no sign, so it is only
+printed for negative values.
+Upstream's `test-lfptostr` and `test-refidsmear` unit tests expect the `+`
+and fail with this patch.
 
-    ld: warning: symbol 'monitor' has differing types:
-        (file ../libntp/libntp.a(audio.o) type=OBJT; file
-        .../proto/usr/lib/libc.so type=FUNC);
-        ../libntp/libntp.a(audio.o) definition taken
+### `gcc14.patch`
 
-This patch allows us to continue using the `-zfatal-warnings` flag for `ld`.
+Fixes for errors from newer compilers: a missing cast in the `SIOCGLIFADDR`
+call, and two configure tests (`pathfind`, `pthread_detach`) that failed to
+compile and so gave the wrong answer.
 
 ### `perl.patch`, `openssl.patch`
 
@@ -58,18 +60,21 @@ regenerate `configure` with `autoreconf` for each build.
 
 ### `arc4random.patch`
 
-SmartOS has gained support for the `arc4random()` family of random number
-generation functions from OpenBSD.  Because it is essentially impossible for
-anything -- at least with respect to the reference NTP implementation -- to be
-simple or well-executed, we do not bother jumping through hoops with configure
-to try and make the software use this interface correctly.
+The top-level configure never defines `HAVE_ARC4RANDOM`, so `isc_random_get()`
+would fall back to `rand()` seeded from the time and pid.  The patch makes it
+call the platform `arc4random()` unconditionally and removes the call to
+`arc4random_addrandom()`, which illumos does not have.
 
-Instead, we take a knife to the code and excise anything in sight that might
-stand in the way of simply calling the damned `arc4random` functions.
-Obviously this is less than ideal, but frankly life is too short to deal with
-this nonsense.
+Up to 4.2.8p15 this patch also rewrote the bundled libevent to use the
+platform functions.  libevent 2.1.12 (bundled since 4.2.8p16) detects
+`arc4random()` and `arc4random_buf()` itself and no longer needs
+`arc4random_addrandom()`, so those hunks are gone.
 
-While we're at it, we remove any calls to `arc4random_addrandom()`: calling
-this function does not serve any useful purpose, and we don't have an
-implementation of it anyway.  The system will manage the entropy pool even
-without help from one of the least secure suites of software that we ship.
+## Updating
+
+Replace the tarball, change `VER` in the `Makefile`, and rebase `Patches/`.
+The patches are applied with GNU patch at `-p0`, in glob order, and must apply
+without fuzz.  After a build, check in the `config.h` of the build directory
+that `HAVE_ARC4RANDOM_BUF` and `OPENSSL` are defined, and in
+`sntp/libevent/include/event2/event-config.h` that `EVENT__HAVE_ARC4RANDOM`
+and `EVENT__HAVE_ARC4RANDOM_BUF` are defined.
