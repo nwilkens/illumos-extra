@@ -95,23 +95,23 @@ hack-curses:
 	for l in form menu panel; do \
 		if [ -L $(DESTDIR)/usr/lib/lib$$l.so ]; then \
 			mv $(DESTDIR)/usr/lib/lib$$l.so \
-			    $(DESTDIR)/usr/lib/lib$$l__curses.so; \
+			    $(DESTDIR)/usr/lib/lib$${l}__curses.so; \
 		fi; \
 		if [ -L $(DESTDIR)/usr/lib/64/lib$$l.so ]; then \
 			mv $(DESTDIR)/usr/lib/64/lib$$l.so \
-			    $(DESTDIR)/usr/lib/64/lib$$l__curses.so; \
+			    $(DESTDIR)/usr/lib/64/lib$${l}__curses.so; \
 		fi; \
 	done
 
 .PHONY: hack-curses
 unhack-curses:
 	for l in form menu panel; do \
-		if [ -L $(DESTDIR)/usr/lib/lib$$l__curses.so ]; then \
-			mv $(DESTDIR)/usr/lib/lib$$l__curses.so \
+		if [ -L $(DESTDIR)/usr/lib/lib$${l}__curses.so ]; then \
+			mv $(DESTDIR)/usr/lib/lib$${l}__curses.so \
 			    $(DESTDIR)/usr/lib/lib$$l.so; \
 		fi; \
-		if [ -L $(DESTDIR)/usr/lib/64/lib$$l__curses.so ]; then \
-			mv $(DESTDIR)/usr/lib/64/lib$$l__curses.so \
+		if [ -L $(DESTDIR)/usr/lib/64/lib$${l}__curses.so ]; then \
+			mv $(DESTDIR)/usr/lib/64/lib$${l}__curses.so \
 			    $(DESTDIR)/usr/lib/64/lib$$l.so; \
 		fi; \
 	done
